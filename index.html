@@ -214,8 +214,12 @@ function livingColonies(t,staticMode){
 }
 // Rare suspended specks, gently crossing the field at distinct depths. A smooth envelope avoids flashes.
 const dustSeed=rnd(819221),dustSpecs=Array.from({length:24},()=>({x0:dustSeed(),y0:dustSeed(),z:dustSeed(),phase:dustSeed()*6.283,period:37+dustSeed()*64}));
+// A tiny cached soft-focus particle, reused at different simulated depths.
+const dustLens=document.createElement('canvas');dustLens.width=dustLens.height=48;
+const dl=dustLens.getContext('2d');if(dl){const blur=dl.createRadialGradient(24,24,0,24,24,24);blur.addColorStop(0,'rgba(244,235,211,.54)');blur.addColorStop(.28,'rgba(225,206,173,.34)');blur.addColorStop(.55,'rgba(186,159,119,.13)');blur.addColorStop(1,'rgba(186,159,119,0)');dl.fillStyle=blur;dl.fillRect(0,0,48,48)}
+function nearDust(t){let n=0;if(!dl)return n;for(let i=0;i<2;i++){const period=149+i*61,span=24+i*12,cycle=((t+28+i*79)%period+period)%period;if(cycle>span)continue;const f=cycle/span,z=i?.85:.55,fade=Math.sin(Math.PI*f)**2,rr=rnd((genesisSeed+Math.imul(i+3,0x9E3779B1)+Math.floor((t+28+i*79)/period))|0),x0=rr()*W,y0=H*(.12+rr()*.60),dir=rr()<.5?-1:1,r=(10+z*13)*(W<680?.75:1),x=x0+dir*(f-.5)*(45+z*66),y=y0-(f-.5)*(12+z*32)+Math.sin(f*Math.PI)*9;if(fade<.035||x<-r||x>W+r)continue;n++;ctx.globalAlpha=(.28+.28*z)*fade;ctx.drawImage(dustLens,x-r,y-r,2*r,2*r);ctx.globalAlpha=1}return n}
 function dust(t,staticMode){
- if(staticMode){cv.dataset.dustActive='0';return}
+ if(staticMode){cv.dataset.dustActive='0';cv.dataset.nearDustActive='0';return}
  const sweep=Math.max(0,Math.sin(t/14.3+.8))**3,lim=W<680?17:24;let count=0;
  for(let i=0;i<lim;i++){
    const {x0,y0,z,phase,period}=dustSpecs[i];
@@ -224,7 +228,7 @@ function dust(t,staticMode){
    const y=((y0*H-t*(.45+z*1.25)+Math.sin(t/12+phase)*13)%(H+40)+H+40)%(H+40)-20;
    const alpha=(.045+.15*z)*sweep*edge*(y>H*.7?.5:1);if(alpha<.012)continue;count++;
    ctx.fillStyle='rgba(145,119,78,'+alpha+')';ctx.beginPath();ctx.arc(x,y,.38+z*.98,0,6.283);ctx.fill();
- }cv.dataset.dustActive=String(count)
+ }cv.dataset.dustActive=String(count);cv.dataset.nearDustActive=String(nearDust(t))
 }
 function uWave(t,p){return Math.sin(t/11+p)}
 function draw(t,staticMode=false){
