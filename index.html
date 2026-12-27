@@ -1,8 +1,18 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Independent research in cognitive systems, inference and open knowledge."><link rel="icon" href="seal.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><title>MYCELIA - Center for Advanced Cognitions</title><style>.mycelium .filament{stroke:#827762;stroke-width:1.04;fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:myc-grow 3.6s cubic-bezier(.26,.65,.3,1) var(--d,0s) forwards}.mycelium .fine{stroke:#af9d82;stroke-width:.7;opacity:.76;animation-duration:2.8s}.mycelium .mesh{stroke:#b9aa91;stroke-width:.6;fill:none;opacity:.48;animation:myc-fade 2.8s 3.6s both}.mycelium .node{fill:#94634a;animation:myc-fade 2.2s 2s both}.mycelium .pulse{fill:#fffdf6;stroke:#a67b4c;stroke-width:.85;pointer-events:none}@keyframes myc-grow{to{stroke-dashoffset:0}}@keyframes myc-fade{from{opacity:0}}@media(prefers-reduced-motion:reduce){.mycelium .filament{animation:none;stroke-dasharray:none;stroke-dashoffset:0}.mycelium .mesh,.mycelium .node{animation:none}.mycelium .pulse{display:none}}</style></head>
-<body class="threshold">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Independent research in cognitive systems, inference and open knowledge."><link rel="icon" href="seal.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><title>MYCELIA - Center for Advanced Cognitions</title>
+<style>
+.threshold{position:relative;isolation:isolate;overflow-x:hidden;background:#f4f1e9}
+.rhizome-field{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2}
+.threshold::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 37% 29% at 50% 47%,rgba(244,241,233,.94) 0%,rgba(244,241,233,.84) 30%,rgba(244,241,233,.34) 74%,transparent 100%)}
+.threshold-main,.threshold-footer{position:relative;z-index:1}
+.threshold-main{padding-top:clamp(35px,8vh,94px)}
+.threshold h1{letter-spacing:.085em;text-shadow:0 1px 5px #f4f1e9}
+.threshold .knock{background:rgba(244,241,233,.72);transition:background .3s ease}.threshold .knock:hover{background:#e8dfd3}
+@media(max-width:680px){.threshold::before{background:radial-gradient(ellipse 61% 27% at 50% 46%,rgba(244,241,233,.95) 0%,rgba(244,241,233,.82) 37%,rgba(244,241,233,.29) 79%,transparent 100%)}}
+@media(prefers-reduced-motion:reduce){.threshold .knock{transition:none}}
+</style></head>
+<body class="threshold"><canvas class="rhizome-field" aria-hidden="true"></canvas>
 <main class="threshold-main">
-  <svg class="threshold-seal mycelium" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-labelledby="myc-title"><title id="myc-title">Organic mycelial network growing and transmitting small points of light</title><circle cx="160" cy="160" r="143" fill="none" stroke="#c8c0b1" stroke-width=".75" opacity=".8"/><path class="filament " pathLength="1" style="--d:0s" d="M160 160 C138 140 118 121 105 85 Q94 61 74 47"/><path class="filament " pathLength="1" style="--d:.4s" d="M160 160 C187 146 210 119 224 80 Q237 58 253 49"/><path class="filament " pathLength="1" style="--d:.7s" d="M160 160 Q179 190 214 213 Q240 236 258 270"/><path class="filament " pathLength="1" style="--d:.2s" d="M160 160 C136 180 121 203 88 220 Q67 239 53 260"/><path class="filament " pathLength="1" style="--d:.8s" d="M160 160 Q174 122 163 87 Q160 48 170 24"/><path class="filament " pathLength="1" style="--d:.5s" d="M160 160 Q132 154 79 150 Q51 146 27 134"/><path class="filament " pathLength="1" style="--d:1.1s" d="M160 160 Q201 171 246 153 Q274 145 292 148"/><path class="filament " pathLength="1" style="--d:1.3s" d="M160 160 Q151 205 159 246 Q157 279 158 295"/><path class="filament fine" pathLength="1" style="--d:1.8s" d="M105 85 Q83 96 58 78 M88 91 Q68 97 52 93 M105 85 Q124 60 128 31 M116 68 Q139 56 143 43"/><path class="filament fine" pathLength="1" style="--d:2s" d="M224 80 Q256 92 281 72 M243 85 Q263 110 281 101 M224 80 Q203 52 206 32 M211 60 Q193 54 189 42"/><path class="filament fine" pathLength="1" style="--d:2.1s" d="M214 213 Q249 204 285 218 M240 211 Q261 195 278 196 M214 213 Q210 245 197 283 M207 248 Q221 265 221 278"/><path class="filament fine" pathLength="1" style="--d:2.1s" d="M88 220 Q55 201 31 211 M64 209 Q58 189 40 184 M88 220 Q113 250 121 286 M105 243 Q136 247 141 266"/><path class="filament fine" pathLength="1" style="--d:2.7s" d="M163 87 Q144 72 146 49 M163 87 Q182 69 189 53 M79 150 Q59 125 46 118 M79 150 Q51 159 36 176 M246 153 Q265 170 280 165 M246 153 Q265 136 277 122 M159 246 Q136 267 137 289 M159 246 Q178 267 177 291"/><path class="mesh" d="M105 85 Q134 95 163 87 T224 80 M105 85 Q87 118 79 150 Q81 188 88 220 M88 220 Q121 214 159 246 T214 213 M224 80 Q253 122 246 153 Q230 184 214 213"/><g class="node"><circle cx="160" cy="160" r="3.1"/><circle cx="105" cy="85" r="1.75"/><circle cx="224" cy="80" r="1.75"/><circle cx="214" cy="213" r="1.75"/><circle cx="88" cy="220" r="1.75"/><circle cx="163" cy="87" r="1.15"/><circle cx="79" cy="150" r="1.15"/><circle cx="246" cy="153" r="1.15"/><circle cx="159" cy="246" r="1.15"/></g><circle class="pulse" r="2" opacity="0" aria-hidden="true"><animateMotion path="M160 160 C138 140 118 121 105 85 Q94 61 74 47" dur="7.8s" begin="5.7s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.85;0.8;0" keyTimes="0;.18;.72;1" dur="7.8s" begin="5.7s" repeatCount="indefinite"/></circle><circle class="pulse" r="2" opacity="0" aria-hidden="true"><animateMotion path="M160 160 Q179 190 214 213 Q240 236 258 270" dur="9.3s" begin="8.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.85;0.8;0" keyTimes="0;.18;.72;1" dur="9.3s" begin="8.4s" repeatCount="indefinite"/></circle><circle class="pulse" r="2" opacity="0" aria-hidden="true"><animateMotion path="M160 160 Q132 154 79 150 Q51 146 27 134" dur="10.8s" begin="10.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.85;0.8;0" keyTimes="0;.18;.72;1" dur="10.8s" begin="10.6s" repeatCount="indefinite"/></circle><circle class="pulse" r="2" opacity="0" aria-hidden="true"><animateMotion path="M160 160 Q151 205 159 246 Q157 279 158 295" dur="12.1s" begin="13.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.85;0.8;0" keyTimes="0;.18;.72;1" dur="12.1s" begin="13.2s" repeatCount="indefinite"/></circle></svg>
   <h1>MYCELIA</h1>
   <p class="threshold-sub">Center for Advanced Cognition<span class="accent">s</span></p>
   <p class="threshold-tagline">Thinking in the plural</p>
@@ -12,4 +22,145 @@
   </nav>
 </main>
 <footer class="threshold-footer"><span>MMXXVI</span><a href="manesc8.html">manESC8</a></footer>
-</body></html>
+<script>
+(()=>{"use strict";
+const cv=document.querySelector('.rhizome-field'),ctx=cv.getContext('2d');if(!ctx)return;const mature=document.createElement('canvas'),mc=mature.getContext('2d');if(!mc)return;
+let W=0,H=0,dpr=1,paths=[],joins=[],started=0,last=0,frame=0,prev=0,rootEnd=0,origin='edge';
+const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rand=rnd(7039);
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+function trace(x,y,angle,length,level,start,layer,root=false){
+  if(paths.length>=rootEnd||length<5)return;
+  const n=Math.max(9,Math.ceil(length/6)),pts=[{x,y}],turn=(rand()-.5)*.8,phase=rand()*6.28,step=length/n;
+  let a=angle;
+  for(let i=1;i<=n;i++){a+=(turn*.06+Math.sin(i*.48+phase)*.063+(rand()-.5)*.15);x+=Math.cos(a)*step;y+=Math.sin(a)*step;pts.push({x,y})}
+  const duration=Math.max(.65,length/(layer===0?34:37)),id=paths.length;
+  const p={id,pts,level,layer,start,duration,origin,width:Math.max(.26,(root?1.7:1.13)*Math.pow(.68,level))*(layer===0?.8:1),phase:rand()*8,pulse:rand()<(.22-level*.035)};
+  paths.push(p);
+  if(level<4){
+    const count=level===0?3:level===1?2:level===2?2:1;
+    for(let b=0;b<count;b++){
+      const f=clamp((b+1)/(count+1)+(rand()-.5)*.22,.16,.91),k=Math.max(1,Math.floor(f*n)),v=pts[k],u=pts[k-1],dir=Math.atan2(v.y-u.y,v.x-u.x),side=(b%2?1:-1)*(rand()<.13?-1:1);
+      const childLen=length*(level===0?lerp(.42,.70,rand()):lerp(.48,.79,rand()));
+      trace(v.x,v.y,dir+side*lerp(.38,1.08,rand()),childLen,level+1,start+duration*f+.08+rand()*.45,layer);
+    }
+    const tip=pts[n],pre=pts[n-1],d=Math.atan2(tip.y-pre.y,tip.x-pre.x);
+    if(level<3)trace(tip.x,tip.y,d+lerp(-.34,.34,rand()),length*lerp(.37,.57,rand()),level+1,start+duration+.10,layer);
+  }
+  if(level<=3){const hairs=Math.max(1,Math.floor(length/(level===0?23:17)));for(let i=0;i<hairs&&paths.length<rootEnd;i++){
+    const k=clamp(Math.round((i+.6)/hairs*n),1,n-1),v=pts[k],u=pts[k-1],a0=Math.atan2(v.y-u.y,v.x-u.x),side=rand()<.5?-1:1,hl=lerp(5,level===0?25:16,rand());
+    const h=[];for(let j=0;j<=5;j++){let t=j/5,ang=a0+side*(.95+.65*t);h.push({x:v.x+Math.cos(ang)*hl*t,y:v.y+Math.sin(ang)*hl*t})}
+    paths.push({id:paths.length,pts:h,level:5,layer,origin,start:start+duration*k/n+.18+rand()*.7,duration:.85+rand()*.75,width:.34,phase:rand()*8,pulse:false});
+  }}
+}
+function build(){
+  rand=rnd(7039);paths=[];joins=[];
+  const u=Math.min(W,H),len=u*(W<H?.58:.62);
+  const title=document.querySelector("h1").getBoundingClientRect();
+  const cx=W*.5,cy=title.top-Math.min(24,u*.055),core=u*.085;
+  // A dense germinal knot, below the typographic layer, grows outward.
+  origin="core";rootEnd=paths.length+48;
+  for(let k=0;k<34;k++){
+    const a=rand()*6.283,x=cx+Math.cos(a)*core*rand()*.36,y=cy+Math.sin(a)*core*rand()*.30;
+    trace(x,y,a,core*lerp(.44,1.08,rand()),4,rand()*1.7,1);
+  }
+  const rays=[-3.04,-2.62,-2.22,-1.84,-1.42,-.95,-.44,-.06,.40,.91,2.38,2.91];
+  for(let k=0;k<rays.length;k++){
+    const a=rays[k]+(rand()-.5)*.24,dx=Math.cos(a),dy=Math.sin(a);
+    const dist=Math.min(dx>0?(W-cx)/dx:dx<0?-cx/dx:1e6,dy>0?(H-cy)/dy:dy<0?-cy/dy:1e6);
+    const bottom=dy>.45,layer=k%3===0?0:1;
+    rootEnd=paths.length+(bottom?18:37);
+    const x=cx+Math.cos(a)*core*.18,y=cy+Math.sin(a)*core*.14;
+    trace(x,y,a,Math.min(dist*lerp(.70,.96,rand()),u*(bottom?.78:1.04)),0,.55+rand()*1.7,layer,true);
+  }
+  const seeds=[[-.03,.15,.25],[.07,-.04,1.14],[.40,-.05,1.35],[.78,-.04,2.1],[1.02,.16,2.95],[1.04,.55,3.55],[.95,1.03,-2.15],[.59,1.02,-1.92],[.18,1.03,-1.04],[-.04,.82,-.6],[-.05,.44,.02]];
+  for(let layer=0;layer<2;layer++){for(let k=0;k<seeds.length;k++){
+    const [sx,sy,dir]=seeds[k],j=layer===0?.055:.023,low=sy>.72;
+    origin="edge";const x=(sx+(rand()-.5)*j)*W,y=(sy+(rand()-.5)*j)*H;
+    rootEnd=paths.length+(low?(layer===0?12:23):(layer===0?27:51));
+    trace(x,y,dir+(rand()-.5)*.48,len*lerp(.58,1.04,rand())*(layer===0?.8:1)*(low?.75:1),0,lerp(2.2,5.1,rand())+layer*.5,layer,true);
+  }}
+  // Anastomoses: real geometrical convergence between the opposing growth fronts.
+  const ends=paths.filter(p=>p.level===3||p.level===4).map(p=>({p,q:p.pts.at(-1),f:1}));
+  const edge=paths.filter(p=>p.origin==="edge"&&p.level<4),central=paths.filter(p=>p.origin==="core"&&p.level<4);
+  const connected=new Set();let strongCount=0;
+  function link(a,b,strong){
+    const x=(a.q.x+b.q.x)/2+(rand()-.5)*10,y=(a.q.y+b.q.y)/2+(rand()-.5)*10;
+    const start=Math.max(a.p.start+a.p.duration*a.f,b.p.start+b.p.duration*b.f)+.35+rand()*.4;
+    const duration=1.5+rand()*1.3;
+    joins.push({a:a.q,b:b.q,c:{x,y},start,duration,layer:strong?1:a.p.layer,strong,phase:rand()*8});
+    if(strong){strongCount++;if(strongCount%3===0&&y<H*.74){
+      origin="junction";rootEnd=paths.length+5;const dir=Math.atan2(b.q.y-a.q.y,b.q.x-a.q.x)+(rand()<.5?1:-1)*.86;
+      trace(x,y,dir,lerp(10,27,rand()),3,start+duration+.25,1);
+    }}
+  }
+  for(const p of central){if(strongCount>=24)break;const a={p,q:p.pts.at(-1),f:1};if(a.q.y>H*.82)continue;let best=null,dd=u*.11;
+    for(const ep of edge){for(let k=2;k<ep.pts.length;k+=Math.max(1,Math.floor(ep.pts.length/10))){const q=ep.pts[k],d=Math.hypot(a.q.x-q.x,a.q.y-q.y);if(d>4&&d<dd&&!connected.has(ep.id)){dd=d;best={p:ep,q,f:k/(ep.pts.length-1)}}}}
+    if(best){connected.add(best.p.id);link(a,best,true)}
+  }
+  for(let k=0;k<ends.length&&joins.length<82;k++){const a=ends[k];if(rand()>.36||a.q.y>H*.78&&rand()>.20)continue;let best=null,dd=u*.067;
+    for(let n=k+1;n<ends.length;n++){const b=ends[n];if(a.p.layer!==b.p.layer)continue;const d=Math.hypot(a.q.x-b.q.x,a.q.y-b.q.y);if(d>8&&d<dd){best=b;dd=d}}
+    if(best)link(a,best,false)
+  }
+  cv.dataset.strongConnections=String(strongCount);
+  cv.dataset.filaments=String(paths.length);cv.dataset.connections=String(joins.length);
+}
+function size(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);mature.width=cv.width;mature.height=cv.height;mc.setTransform(dpr,0,0,dpr,0,0);mc.lineCap='round';mc.lineJoin='round';build();started=performance.now();last=0; if(reduce.matches)draw(60,true)}
+function point(p,t,breath){const n=p.pts.length-1,k=clamp(t,0,1)*n,i=Math.min(n-1,Math.floor(k)),r=k-i,a=p.pts[i],b=p.pts[i+1];return{x:lerp(a.x,b.x,r)+breath*Math.sin(p.phase+t*4),y:lerp(a.y,b.y,r)+breath*Math.cos(p.phase+t*3)}}
+function paintPath(c,p,prog,breath){const n=p.pts.length-1,end=prog*n,k=Math.floor(end);
+  const color=p.layer===0?"107,105,87":"112,87,62";
+  const yavg=(p.pts[0].y+p.pts.at(-1).y)/2,lower=1-.40*clamp((yavg-H*.69)/(H*.31),0,1);
+  const alpha=(p.layer===0?.20:.43)*(p.level>=5?.57:p.level>=3?.78:1)*lower*(W<680?.90:1);
+  c.strokeStyle="rgba("+color+","+alpha+")";c.lineWidth=p.width;c.beginPath();let v=point(p,0,breath);c.moveTo(v.x,v.y);
+  for(let n0=1;n0<=k;n0++){v=point(p,n0/n,breath);c.lineTo(v.x,v.y)}if(k<n){v=point(p,prog,breath);c.lineTo(v.x,v.y)}c.stroke();
+}
+function paintJoin(c,j,f){c.strokeStyle=j.strong?"rgba(144,102,58,.34)":j.layer===0?"rgba(113,108,92,.16)":"rgba(133,111,85,.25)";c.lineWidth=j.strong?.67:.45;c.beginPath();c.moveTo(j.a.x,j.a.y);for(let n=1;n<=Math.ceil(12*f);n++){const u=Math.min(f,n/12),v=1-u;c.lineTo(v*v*j.a.x+2*v*u*j.c.x+u*u*j.b.x,v*v*j.a.y+2*v*u*j.c.y+u*u*j.b.y)}c.stroke()}
+function draw(t,staticMode=false){
+  const begin=performance.now();ctx.clearRect(0,0,W,H);ctx.drawImage(mature,0,0,W,H);ctx.lineCap="round";ctx.lineJoin="round";
+  const breath=staticMode?0:Math.sin(t*.29)*1.25;
+  let active=0,transits=0,growing=0,cached=0;
+  for(const p of paths){
+    const f=clamp((t-p.start)/p.duration,0,1);if(f<=0)continue;active++;if(f<1)growing++;
+    const prog=f>=1?1:1-Math.pow(1-f,1.18);
+    if(f===1){if(!p.mature){paintPath(mc,p,1,0);paintPath(ctx,p,1,0);p.mature=true}cached++}else paintPath(ctx,p,prog,breath);
+    if(f<1&&!staticMode&&p.level<4){const q=point(p,prog,breath);ctx.fillStyle="rgba(171,133,78,.67)";ctx.beginPath();ctx.arc(q.x,q.y,Math.max(.65,p.width*.7),0,6.283);ctx.fill()}
+    // Signal flow follows the actual grown path, never crosses blank space.
+    if(!staticMode&&p.pulse&&p.level<4&&f===1&&t>p.start+p.duration+1){
+      const dur=8.5+p.pts.length*.13,cycle=dur+19+p.phase*1.6,tt=(t-p.start-p.duration-1+p.phase*2.7)%cycle;if(tt<dur){
+        const q=point(p,tt/dur,0);if(q.x>-2&&q.x<W+2&&q.y>-2&&q.y<H+2){transits++;const a=Math.sin(Math.PI*tt/dur);
+          ctx.fillStyle="rgba(174,132,73,"+(.11*a)+")";ctx.beginPath();ctx.arc(q.x,q.y,3.8,0,6.283);ctx.fill();
+          ctx.fillStyle="rgba(238,202,133,"+(.77*a)+")";ctx.beginPath();ctx.arc(q.x,q.y,1.35,0,6.283);ctx.fill();
+        }
+      }
+    }
+  }
+  let junctionPulses=0,joinTransits=0;
+  for(const j of joins){const f=clamp((t-j.start)/j.duration,0,1);if(!f)continue;
+    if(f===1){if(!j.mature){paintJoin(mc,j,1);paintJoin(ctx,j,1);j.mature=true}}else paintJoin(ctx,j,f);
+    if(j.strong&&!staticMode&&f===1){
+      const age=t-j.start-j.duration,interval=42+j.phase*4,phase=(age+j.phase*4.3)%interval;
+      // Rare, gradual luminescence at an actual anastomosis; no strobe.
+      if(j.phase<5.7&&phase<3.6){junctionPulses++;const s=Math.sin(Math.PI*phase/3.6)**2,q={x:(j.a.x+2*j.c.x+j.b.x)/4,y:(j.a.y+2*j.c.y+j.b.y)/4};
+        const glow=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,6*s+1);glow.addColorStop(0,"rgba(255,235,178,"+(.68*s)+")");glow.addColorStop(.24,"rgba(201,147,74,"+(.31*s)+")");glow.addColorStop(1,"rgba(201,147,74,0)");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(q.x,q.y,6*s+1,0,6.283);ctx.fill();
+      }
+      // A point travels along the exact curved connection in alternating directions.
+      if(j.phase<6.2){const duration=8.8+j.phase*.42,period=duration+18+j.phase*2,tt=(age+j.phase*2.3)%period;if(tt<duration){
+        const f0=tt/duration,u=Math.floor(j.phase*10)%2?1-f0:f0,v=1-u,q={x:v*v*j.a.x+2*v*u*j.c.x+u*u*j.b.x,y:v*v*j.a.y+2*v*u*j.c.y+u*u*j.b.y};
+        if(q.x>-2&&q.x<W+2&&q.y>-2&&q.y<H+2){joinTransits++;const s=Math.sin(Math.PI*f0);
+          ctx.fillStyle="rgba(174,132,73,"+(.13*s)+")";ctx.beginPath();ctx.arc(q.x,q.y,3.8,0,6.283);ctx.fill();
+          ctx.fillStyle="rgba(243,204,127,"+(.84*s)+")";ctx.beginPath();ctx.arc(q.x,q.y,1.4,0,6.283);ctx.fill();
+        }
+      }}
+    }
+  }
+  cv.dataset.junctionPulses=String(junctionPulses);cv.dataset.joinTransits=String(joinTransits);
+  cv.dataset.active=String(active);cv.dataset.growing=String(growing);cv.dataset.transits=String(transits);cv.dataset.cached=String(cached);cv.dataset.frameMs=(performance.now()-begin).toFixed(2);
+}
+function loop(now){if(!reduce.matches&&!document.hidden&&now-last>=40){draw((now-started)/1000);last=now}frame=requestAnimationFrame(loop)}
+window.addEventListener("resize",()=>{clearTimeout(prev);prev=setTimeout(size,100)},{passive:true});
+reduce.addEventListener("change",()=>{if(reduce.matches){cancelAnimationFrame(frame);draw(60,true)}else{size();frame=requestAnimationFrame(loop)}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(frame)}else if(!reduce.matches){cancelAnimationFrame(frame);frame=requestAnimationFrame(loop)}});
+size();if(!reduce.matches)frame=requestAnimationFrame(loop);
+})();
+</script></body></html>
