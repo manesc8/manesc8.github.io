@@ -123,7 +123,7 @@ function paintPath(c,p,prog,breath,widthScale=1){const n=p.pts.length-1,end=prog
   c.moveTo(a.x+(breath?breath*Math.sin(p.phase):0),a.y+(breath?breath*Math.cos(p.phase):0));
   for(let n0=1;n0<=k;n0++){const v=p.pts[n0],f=n0/n;c.lineTo(v.x+(breath?breath*Math.sin(p.phase+f*4):0),v.y+(breath?breath*Math.cos(p.phase+f*3):0))}if(k<n){const v=point(p,prog,breath);c.lineTo(v.x,v.y)}c.stroke();
 }
-function paintJoin(c,j,f){c.strokeStyle=j.strong?"rgba(144,102,58,.34)":j.layer===0?"rgba(113,108,92,.16)":"rgba(133,111,85,.25)";c.lineWidth=j.strong?.67:.45;c.beginPath();c.moveTo(j.a.x,j.a.y);for(let n=1;n<=Math.ceil(12*f);n++){const u=Math.min(f,n/12),v=1-u;c.lineTo(v*v*j.a.x+2*v*u*j.c.x+u*u*j.b.x,v*v*j.a.y+2*v*u*j.c.y+u*u*j.b.y)}c.stroke()}
+function paintJoin(c,j,f){c.strokeStyle=j.strong?"rgba(144,102,58,.43)":j.layer===0?"rgba(113,108,92,.16)":"rgba(133,111,85,.25)";c.lineWidth=j.strong?.80:.45;c.beginPath();c.moveTo(j.a.x,j.a.y);for(let n=1;n<=Math.ceil(12*f);n++){const u=Math.min(f,n/12),v=1-u;c.lineTo(v*v*j.a.x+2*v*u*j.c.x+u*u*j.b.x,v*v*j.a.y+2*v*u*j.c.y+u*u*j.b.y)}c.stroke()}
 // Living succession: the stable skeleton remains cached, while a few
 // peripheral tips renew in overlapping generations. Two cohorts maximum.
 // Smooth moving attractor basins modulate local hyphal density, not the text.
@@ -244,9 +244,15 @@ function draw(t,staticMode=false){
       }
     }
   }
-  let junctionPulses=0,joinTransits=0;
+  let junctionPulses=0,joinTransits=0,neuralBirths=0;
   for(const j of joins){const f=clamp((t-j.start)/j.duration,0,1);if(!f)continue;
     if(f===1){if(!j.mature){paintJoin(mc,j,1);paintJoin(ctx,j,1);j.mature=true}}else paintJoin(ctx,j,f);
+    if(j.strong&&!staticMode&&neuralBirths<1){
+      const birth=(t-j.start)/(j.duration+10),u=clamp(birth,0,1),v=1-u;
+      if(birth>0&&birth<1){neuralBirths++;const k=Math.sin(Math.PI*u)**2,px=v*v*j.a.x+2*v*u*j.c.x+u*u*j.b.x,py=v*v*j.a.y+2*v*u*j.c.y+u*u*j.b.y;
+        ctx.fillStyle='rgba(170,117,69,'+(.15*k)+')';ctx.beginPath();ctx.arc(px,py,4.2,0,6.283);ctx.fill();ctx.fillStyle='rgba(240,189,111,'+(.9*k)+')';ctx.beginPath();ctx.arc(px,py,1.65,0,6.283);ctx.fill();
+      }
+    }
     if(j.strong&&!staticMode&&f===1){
       const age=t-j.start-j.duration,phase=(t/4+j.slot*5)%120;
       // Rare, gradual luminescence at an actual anastomosis; no strobe.
@@ -264,7 +270,7 @@ function draw(t,staticMode=false){
     }
   }
   if(!staticMode&&t<12){const f=clamp((12-t)/7,0,1);ctx.fillStyle='rgba(134,100,63,'+(.55*f)+')';ctx.beginPath();ctx.arc(coreAnchor.x,coreAnchor.y,2.1,0,6.283);ctx.fill()}
-  livingColonies(t,staticMode);succession(t,staticMode);dust(t,staticMode);cv.dataset.trunkRetracting=String(trunkRetracting);cv.dataset.trunkHidden=String(trunkHidden);cv.dataset.junctionPulses=String(junctionPulses);cv.dataset.joinTransits=String(joinTransits);
+  livingColonies(t,staticMode);succession(t,staticMode);dust(t,staticMode);cv.dataset.trunkRetracting=String(trunkRetracting);cv.dataset.trunkHidden=String(trunkHidden);cv.dataset.junctionPulses=String(junctionPulses);cv.dataset.joinTransits=String(joinTransits);cv.dataset.neuralBirths=String(neuralBirths);
   cv.dataset.active=String(active);cv.dataset.growing=String(growing);cv.dataset.transits=String(transits);cv.dataset.cached=String(cached);cv.dataset.frameMs=(performance.now()-begin).toFixed(2);
 }
 // Germinate gently, then accelerate continuously; integrate tempo to avoid jumps.
