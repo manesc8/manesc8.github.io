@@ -196,11 +196,13 @@ function colony(i,n,start){
   return{c,rays,start,signature:Math.round(c.x)+':'+Math.round(c.y)};
 }
 function livingColonies(t,staticMode){
- if(staticMode){cv.dataset.colonyCount='0';cv.dataset.colonyBranches='0';cv.dataset.colonyRetracting='0';cv.dataset.colonyCenters='';return}
- let count=0,retracting=0,branches=0,centers=[];
+ if(staticMode){cv.dataset.colonyCount='0';cv.dataset.germCenters='0';cv.dataset.colonyBranches='0';cv.dataset.colonyRetracting='0';cv.dataset.colonyCenters='';return}
+ let count=0,retracting=0,branches=0,centers=[],germs=0;
  for(let i=0;i<3;i++){const period=84+i*17,offset=16+i*20;if(t<offset)continue;const n=Math.floor((t-offset)/period);
   for(const key of colonies.keys()){const [ix,ep]=key.split(':').map(Number);if(ix===i&&(ep<n-1||ep>n))colonies.delete(key)}
   for(let ep=Math.max(0,n-1);ep<=n;ep++){const key=i+':'+ep,start=offset+ep*period;if(!colonies.has(key))colonies.set(key,colony(i,ep,start));const c=colonies.get(key),age=t-start;if(age>123)continue;count++;centers.push(c.signature);
+   // Show the birth of scattered new centres, without adding colonies or branches.
+   if(age>=0&&age<32&&germs<2){const g=Math.sin(Math.PI*(age+1)/33)**2,fade=c.c.y>H*.68?.55:1;if(g>.02){germs++;ctx.fillStyle='rgba(153,110,66,'+(.14*g*fade)+')';ctx.beginPath();ctx.arc(c.c.x,c.c.y,4.6*g+1.4,0,6.283);ctx.fill();ctx.fillStyle='rgba(130,92,55,'+(.50*g*fade)+')';ctx.beginPath();ctx.arc(c.c.x,c.c.y,1.9,0,6.283);ctx.fill()}}
    for(const p of c.rays){const local=age-p.born;if(local<=0||age>=p.life)continue;const grow=clamp(local/p.duration,0,1),ret=clamp((p.life-age)/38,0,1),f=Math.min(grow,ret*ret*(3-2*ret));if(f<=0)continue;branches++;if(ret<1&&grow===1)retracting++;
     const alpha=(p.level===0?.35:p.level===1?.28:.20)*clamp(local/9,0,1)*ret*(p.pts[0].y>H*.68?.55:1);
     ctx.strokeStyle='rgba(117,91,67,'+alpha+')';ctx.lineWidth=p.width*(.25+.75*ret);ctx.beginPath();
@@ -208,7 +210,7 @@ function livingColonies(t,staticMode){
    }
   }
  }
- cv.dataset.colonyCount=String(count);cv.dataset.colonyBranches=String(branches);cv.dataset.colonyRetracting=String(retracting);cv.dataset.colonyCenters=centers.join('|');
+ cv.dataset.germCenters=String(germs);cv.dataset.colonyCount=String(count);cv.dataset.colonyBranches=String(branches);cv.dataset.colonyRetracting=String(retracting);cv.dataset.colonyCenters=centers.join('|');
 }
 // Rare suspended specks, gently crossing the field at distinct depths. A smooth envelope avoids flashes.
 const dustSeed=rnd(819221),dustSpecs=Array.from({length:24},()=>({x0:dustSeed(),y0:dustSeed(),z:dustSeed(),phase:dustSeed()*6.283,period:37+dustSeed()*64}));
