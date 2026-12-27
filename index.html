@@ -32,14 +32,14 @@ const cv=document.querySelector('.rhizome-field'),ctx=cv.getContext('2d');if(!ct
 let W=0,H=0,dpr=1,paths=[],joins=[],renewals=new Map(),started=0,last=0,frame=0,prev=0,rootEnd=0,origin='edge',colonies=new Map(),coreAnchor={x:0,y:0},simElapsed=0,realElapsed=0,clockLast=0,rate=8;const naturalTempo=1.30,phi=(1+Math.sqrt(5))/2,goldenAngle=2*Math.PI/(phi*phi),fine=1/137.035999,tempoControl=document.querySelector('.tempo-control');
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const genesisSeed=(Math.random()*4294967296)>>>0,seedRng=rnd(genesisSeed),genesis={x:.16+.68*seedRng(),y:.10+.47*seedRng()};let rand=rnd(genesisSeed);
+const genesisSeed=(Math.random()*4294967296)>>>0,seedRng=rnd(genesisSeed);function visibleSeed(x,y){x=Math.max(.10,Math.min(.90,x));y=Math.max(.08,Math.min(.70,y));if(y>.24&&y<.68&&x>.24&&x<.76)x=x<.5?.19:.81;return{x,y}}const genesis=visibleSeed(.12+.76*seedRng(),.09+.59*seedRng());let rand=rnd(genesisSeed);
 const lerp=(a,b,t)=>a+(b-a)*t, clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 function trace(x,y,angle,length,level,start,layer,root=false){
   if(paths.length>=rootEnd||length<5)return;
   const n=Math.max(9,Math.ceil(length/6)),pts=[{x,y}],turn=(rand()-.5)*.8,phase=rand()*6.28,step=length/n;
   let a=angle;
   for(let i=1;i<=n;i++){a+=(turn*.06+Math.sin(i*.48+phase)*.063+(rand()-.5)*.15);x+=Math.cos(a)*step;y+=Math.sin(a)*step;pts.push({x,y})}
-  const duration=Math.max(.65,length/(layer===0?19:21)),id=paths.length;
+  const duration=Math.max(.65,length/(layer===0?23:26)),id=paths.length;
   const p={id,pts,level,layer,start,duration,origin,width:Math.max(.26,(root?1.7:1.13)*Math.pow(.68,level))*(layer===0?.8:1),phase:rand()*8,pulse:rand()<(.22-level*.035)};
   paths.push(p);
   if(level<4){
@@ -73,16 +73,18 @@ function build(){
     const a=rays[k]+(rand()-.5)*.24,dx=Math.cos(a),dy=Math.sin(a);
     const dist=Math.min(dx>0?(W-cx)/dx:dx<0?-cx/dx:1e6,dy>0?(H-cy)/dy:dy<0?-cy/dy:1e6);
     const bottom=dy>.45,layer=k%3===0?0:1;
-    rootEnd=paths.length+(bottom?14:29);
+    rootEnd=paths.length+(bottom?18:39);
     const x=cx+Math.cos(a)*core*.18,y=cy+Math.sin(a)*core*.14;
-    trace(x,y,a,Math.min(dist*lerp(.70,.96,rand()),u*(bottom?.78:1.04)),0,3.8+rand()*4.6,layer,true);
+    trace(x,y,a,Math.min(dist*lerp(.70,.96,rand()),u*(bottom?.78:1.04)),0,k<3?.25+k*.85:3.2+rand()*4.6,layer,true);
   }
+  // Two secondary, smaller germs arrive independently, with spacing and no global reset.
+  for(let i=0;i<2;i++){const a=rayAngle+(i+1)*goldenAngle,ns=visibleSeed(genesis.x+Math.cos(a)*.30,genesis.y+Math.sin(a)*.22),x=ns.x*W,y=ns.y*H;origin='core';for(let k=0;k<3;k++){rootEnd=paths.length+13;trace(x,y,a+k*goldenAngle,u*lerp(.19,.32,rand()),0,6+i*7+k*1.6,1,true)}}
   const seeds=[[-.03,.15,.25],[.07,-.04,1.14],[.40,-.05,1.35],[.78,-.04,2.1],[1.02,.16,2.95],[1.04,.55,3.55],[.95,1.03,-2.15],[.59,1.02,-1.92],[.18,1.03,-1.04],[-.04,.82,-.6],[-.05,.44,.02]];
   const offset=Math.floor(rand()*seeds.length),selected=Array.from({length:5},(_,k)=>seeds[(offset+k*3)%seeds.length]);for(let layer=1;layer<2;layer++){for(let k=0;k<selected.length;k++){
     const [sx,sy,dir]=selected[k],j=layer===0?.055:.023,low=sy>.72;
     origin="edge";const x=(sx+(rand()-.5)*j)*W,y=(sy+(rand()-.5)*j)*H;
-    rootEnd=paths.length+(low?15:31);
-    trace(x,y,dir+(rand()-.5)*.48,len*lerp(.58,1.04,rand())*(layer===0?.8:1)*(low?.75:1),0,16+k*17+lerp(0,6,rand()),layer,true);
+    rootEnd=paths.length+(low?18:39);
+    trace(x,y,dir+(rand()-.5)*.48,len*lerp(.58,1.04,rand())*(layer===0?.8:1)*(low?.75:1),0,13+k*14+lerp(0,5,rand()),layer,true);
   }}
   // Anastomoses: real geometrical convergence between the opposing growth fronts.
   const ends=paths.filter(p=>p.level===3||p.level===4).map(p=>({p,q:p.pts.at(-1),f:1}));
@@ -116,8 +118,8 @@ function point(p,t,breath){const n=p.pts.length-1,k=clamp(t,0,1)*n,i=Math.min(n-
 function paintPath(c,p,prog,breath,widthScale=1){const n=p.pts.length-1,end=prog*n,k=Math.floor(end);
   const color=p.layer===0?"107,105,87":"112,87,62";
   const yavg=(p.pts[0].y+p.pts.at(-1).y)/2,lower=1-.40*clamp((yavg-H*.69)/(H*.31),0,1);
-  const alpha=(p.layer===0?.20:.43)*(p.level>=5?.57:p.level>=3?.78:1)*lower*(W<680?.90:1);
-  c.strokeStyle="rgba("+color+","+alpha+")";c.lineWidth=p.width*widthScale;c.beginPath();const a=p.pts[0];
+  const alpha=(p.layer===0?.20:p.origin==='core'&&p.level===4?.65:.47)*(p.level>=5?.57:p.level>=3?.78:1)*lower*(W<680?.90:1);
+  c.strokeStyle="rgba("+color+","+alpha+")";c.lineWidth=(p.origin==='core'&&p.level===4?Math.max(.45,p.width):p.width)*widthScale;c.beginPath();const a=p.pts[0];
   c.moveTo(a.x+(breath?breath*Math.sin(p.phase):0),a.y+(breath?breath*Math.cos(p.phase):0));
   for(let n0=1;n0<=k;n0++){const v=p.pts[n0],f=n0/n;c.lineTo(v.x+(breath?breath*Math.sin(p.phase+f*4):0),v.y+(breath?breath*Math.cos(p.phase+f*3):0))}if(k<n){const v=point(p,prog,breath);c.lineTo(v.x,v.y)}c.stroke();
 }
@@ -143,14 +145,14 @@ function renewal(epoch){
   const rr=rnd((genesisSeed+Math.imul(epoch+1,0x9E3779B1))|0),start=32+epoch*48,u=Math.min(W,H),bs=basins(start+24);
   const pool=paths.filter(p=>p.level>=2&&p.level<=4&&p.origin!=="junction"&&p.start+p.duration<start).map(p=>{const v=p.pts.at(-1),q=p.pts.at(-2);return{p,v,dir:Math.atan2(v.y-q.y,v.x-q.x)}}).filter(q=>q.v.x>8&&q.v.x<W-8&&q.v.y>8&&q.v.y<H-8);
   const tips=[],used=new Set();
-  for(let k=0;k<12&&pool.length;k++){
+  for(let k=0;k<16&&pool.length;k++){
     let q=null;for(let attempt=0;attempt<45;attempt++){const x=pool[Math.floor(rr()*pool.length)];if(used.has(x.p.id)||x.v.y>H*.73&&rr()>.12||rr()>Math.max(.18,localDensity(x.v.x,x.v.y,bs)))continue;q=x;break}if(!q)continue;used.add(q.p.id);
     const a=q.v,nearest=bs.reduce((best,b)=>Math.hypot(a.x-b.x,a.y-b.y)<Math.hypot(a.x-best.x,a.y-best.y)?b:best,bs[0]),toward=Math.atan2(nearest.y-a.y,nearest.x-a.x),delta=Math.atan2(Math.sin(toward-q.dir),Math.cos(toward-q.dir));const dir=q.dir+.45*delta+(rr()-.5)*.9,length=lerp(u*.09,u*.24,rr()),phase=rr()*6.28;
     let b={x:a.x+Math.cos(dir)*length,y:a.y+Math.sin(dir)*length},linked=false;
     if(k%3===0){let best=null,dd=u*.22;for(const e of pool){const d=Math.hypot(a.x-e.v.x,a.y-e.v.y);if(e.p.id!==q.p.id&&d>u*.025&&d<dd){best=e;dd=d}}if(best){b=best.v;linked=true}}
     const c={x:a.x+Math.cos(dir)*length*.64+(rr()-.5)*length*.40,y:a.y+Math.sin(dir)*length*.64+(rr()-.5)*length*.40};
     const pts=[];for(let n=0;n<=12;n++){const f=n/12,v=1-f;pts.push({x:v*v*a.x+2*v*f*c.x+f*f*b.x,y:v*v*a.y+2*v*f*c.y+f*f*b.y})}
-    const born=lerp(0,16,rr()),duration=lerp(18,30,rr()),life=born+duration+lerp(22,35,rr());
+    const born=lerp(0,16,rr()),duration=lerp(14,24,rr()),life=born+duration+lerp(22,35,rr());
     tips.push({pts,phase,born,duration,life,width:lerp(.61,.95,rr()),linked});
     // One or two thin capillaries emerge after the parent has reached them.
     for(let n=0;n<(k%2?1:2);n++){const f=.35+n*.29,node=pts[Math.floor(f*12)],aa=Math.atan2(b.y-a.y,b.x-a.x)+(n%2?1:-1)*lerp(.8,1.3,rr()),l=lerp(9,24,rr());let hp=[];for(let m=0;m<=6;m++){const t=m/6,ang=aa+(n%2?1:-1)*t*.55;hp.push({x:node.x+Math.cos(ang)*l*t,y:node.y+Math.sin(ang)*l*t})}tips.push({pts:hp,phase:rr()*6.28,born:born+duration*f+.6,duration:lerp(8,12,rr()),life:life-2,width:.34,linked:false})}
@@ -187,18 +189,18 @@ function colony(i,n,start){
   function branch(a,angle,len,level,born,life){
     let pts=[{...a}],x=a.x,y=a.y,dir=angle,steps=Math.max(9,Math.ceil(len/8)),phase=rr()*6.28;
     for(let k=1;k<=steps;k++){dir+=.11*Math.sin(k*.42+phase)+(rr()-.5)*.11;x+=Math.cos(dir)*len/steps;y+=Math.sin(dir)*len/steps;pts.push({x,y})}
-    let path={pts,phase,born,life,duration:level===0?34+rr()*14:15+rr()*8,width:level===0?1.6:level===1?.92:.42,level};rays.push(path);
+    let path={pts,phase,born,life,duration:level===0?28+rr()*12:12+rr()*8,width:level===0?1.6:level===1?.92:.42,level};rays.push(path);
     if(level<2)for(let k=0;k<(level===0?2:1);k++){const f=level===0?.42+k*.32:.63,idx=Math.max(1,Math.floor(f*steps)),v=pts[idx],w=pts[idx-1],da=Math.atan2(v.y-w.y,v.x-w.x)+(k%2?1:-1)*lerp(.5,1.05,rr());branch(v,da,len*lerp(.36,.58,rr()),level+1,born+path.duration*f+2,life-3)}
   }
-  const raysN=(i+n)%2?3:5;for(let k=0;k<raysN;k++)branch(c,baseAngle+k*goldenAngle+2*Math.PI*fine*(rr()-.5),u*lerp(.29,.50,rr()),0,k*2+rr()*3,122+rr()*12);
+  const raysN=(i+n)%2?3:5;for(let k=0;k<raysN;k++)branch(c,baseAngle+k*goldenAngle+2*Math.PI*fine*(rr()-.5),u*lerp(.29,.50,rr()),0,k*2+rr()*3,112+rr()*10);
   return{c,rays,start,signature:Math.round(c.x)+':'+Math.round(c.y)};
 }
 function livingColonies(t,staticMode){
  if(staticMode){cv.dataset.colonyCount='0';cv.dataset.colonyBranches='0';cv.dataset.colonyRetracting='0';cv.dataset.colonyCenters='';return}
  let count=0,retracting=0,branches=0,centers=[];
- for(let i=0;i<3;i++){const period=104+i*17,offset=24+i*24;if(t<offset)continue;const n=Math.floor((t-offset)/period);
+ for(let i=0;i<3;i++){const period=84+i*17,offset=16+i*20;if(t<offset)continue;const n=Math.floor((t-offset)/period);
   for(const key of colonies.keys()){const [ix,ep]=key.split(':').map(Number);if(ix===i&&(ep<n-1||ep>n))colonies.delete(key)}
-  for(let ep=Math.max(0,n-1);ep<=n;ep++){const key=i+':'+ep,start=offset+ep*period;if(!colonies.has(key))colonies.set(key,colony(i,ep,start));const c=colonies.get(key),age=t-start;if(age>135)continue;count++;centers.push(c.signature);
+  for(let ep=Math.max(0,n-1);ep<=n;ep++){const key=i+':'+ep,start=offset+ep*period;if(!colonies.has(key))colonies.set(key,colony(i,ep,start));const c=colonies.get(key),age=t-start;if(age>123)continue;count++;centers.push(c.signature);
    for(const p of c.rays){const local=age-p.born;if(local<=0||age>=p.life)continue;const grow=clamp(local/p.duration,0,1),ret=clamp((p.life-age)/38,0,1),f=Math.min(grow,ret*ret*(3-2*ret));if(f<=0)continue;branches++;if(ret<1&&grow===1)retracting++;
     const alpha=(p.level===0?.35:p.level===1?.28:.20)*clamp(local/9,0,1)*ret*(p.pts[0].y>H*.68?.55:1);
     ctx.strokeStyle='rgba(117,91,67,'+alpha+')';ctx.lineWidth=p.width*(.25+.75*ret);ctx.beginPath();
@@ -261,6 +263,7 @@ function draw(t,staticMode=false){
       }}
     }
   }
+  if(!staticMode&&t<12){const f=clamp((12-t)/7,0,1);ctx.fillStyle='rgba(134,100,63,'+(.43*f)+')';ctx.beginPath();ctx.arc(coreAnchor.x,coreAnchor.y,1.8,0,6.283);ctx.fill()}
   livingColonies(t,staticMode);succession(t,staticMode);dust(t,staticMode);cv.dataset.trunkRetracting=String(trunkRetracting);cv.dataset.trunkHidden=String(trunkHidden);cv.dataset.junctionPulses=String(junctionPulses);cv.dataset.joinTransits=String(joinTransits);
   cv.dataset.active=String(active);cv.dataset.growing=String(growing);cv.dataset.transits=String(transits);cv.dataset.cached=String(cached);cv.dataset.frameMs=(performance.now()-begin).toFixed(2);
 }
