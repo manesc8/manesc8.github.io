@@ -24,7 +24,7 @@
 <footer class="threshold-footer"><span>MMXXVI</span><a href="manesc8.html">manESC8</a></footer>
 <script>
 (()=>{"use strict";
-const cv=document.querySelector('.rhizome-field'),ctx=cv.getContext('2d');if(!ctx)return;const mature=document.createElement('canvas'),mc=mature.getContext('2d');if(!mc)return;
+const cv=document.querySelector('.rhizome-field'),ctx=cv.getContext('2d');if(!ctx)return;const mature=document.createElement('canvas'),mc=mature.getContext('2d');if(!mc)return;const living=document.createElement('canvas'),lc=living.getContext('2d'),field=document.createElement('canvas'),fc=field.getContext('2d');if(!lc||!fc)return;
 let W=0,H=0,dpr=1,paths=[],joins=[],renewals=new Map(),started=0,last=0,frame=0,prev=0,rootEnd=0,origin='edge';
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -103,10 +103,12 @@ function build(){
     for(let n=k+1;n<ends.length;n++){const b=ends[n];if(a.p.layer!==b.p.layer)continue;const d=Math.hypot(a.q.x-b.q.x,a.q.y-b.q.y);if(d>8&&d<dd){best=b;dd=d}}
     if(best)link(a,best,false)
   }
+  for(const p of paths)p.living=p.level>0&&p.origin!=='junction'&&((p.id*73+19)%100)<(p.level>=3?76:p.level===2?60:34);
+  cv.dataset.variableFilaments=String(paths.filter(p=>p.living).length);
   cv.dataset.strongConnections=String(strongCount);
   cv.dataset.filaments=String(paths.length);cv.dataset.connections=String(joins.length);
 }
-function size(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);mature.width=cv.width;mature.height=cv.height;mc.setTransform(dpr,0,0,dpr,0,0);mc.lineCap='round';mc.lineJoin='round';build();started=performance.now();last=0; if(reduce.matches)draw(60,true)}
+function size(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);mature.width=cv.width;mature.height=cv.height;mc.setTransform(dpr,0,0,dpr,0,0);mc.lineCap='round';mc.lineJoin='round';for(const [c,k] of [[living,lc],[field,fc]]){c.width=cv.width;c.height=cv.height;k.setTransform(dpr,0,0,dpr,0,0);k.lineCap='round';k.lineJoin='round'}build();started=performance.now();last=0; if(reduce.matches)draw(60,true)}
 function point(p,t,breath){const n=p.pts.length-1,k=clamp(t,0,1)*n,i=Math.min(n-1,Math.floor(k)),r=k-i,a=p.pts[i],b=p.pts[i+1];return{x:lerp(a.x,b.x,r)+breath*Math.sin(p.phase+t*4),y:lerp(a.y,b.y,r)+breath*Math.cos(p.phase+t*3)}}
 function paintPath(c,p,prog,breath){const n=p.pts.length-1,end=prog*n,k=Math.floor(end);
   const color=p.layer===0?"107,105,87":"112,87,62";
@@ -118,32 +120,47 @@ function paintPath(c,p,prog,breath){const n=p.pts.length-1,end=prog*n,k=Math.flo
 function paintJoin(c,j,f){c.strokeStyle=j.strong?"rgba(144,102,58,.34)":j.layer===0?"rgba(113,108,92,.16)":"rgba(133,111,85,.25)";c.lineWidth=j.strong?.67:.45;c.beginPath();c.moveTo(j.a.x,j.a.y);for(let n=1;n<=Math.ceil(12*f);n++){const u=Math.min(f,n/12),v=1-u;c.lineTo(v*v*j.a.x+2*v*u*j.c.x+u*u*j.b.x,v*v*j.a.y+2*v*u*j.c.y+u*u*j.b.y)}c.stroke()}
 // Living succession: the stable skeleton remains cached, while a few
 // peripheral tips renew in overlapping generations. Two cohorts maximum.
+// Smooth moving attractor basins modulate local hyphal density, not the text.
+function basins(t){
+ const u=Math.min(W,H);
+ return [
+   {x:W*(.28+.18*Math.sin(t/13.8)),y:H*(.23+.14*Math.cos(t/16.1+.4)),r:u*(.34+.055*Math.sin(t/8.9)),power:.65+.27*Math.sin(t/7.9+.3)},
+   {x:W*(.72+.16*Math.sin(t/18.3+2.2)),y:H*(.33+.13*Math.cos(t/12.8+1.6)),r:u*(.36+.055*Math.cos(t/12.2)),power:.64+.28*Math.sin(t/10.7+2.7)},
+   {x:W*(.48+.23*Math.sin(t/21.7+4.1)),y:H*(.68+.12*Math.cos(t/17.2+.8)),r:u*(.29+.045*Math.sin(t/10.8)),power:.40+.15*Math.sin(t/12.9+1.3)}
+ ];
+}
+function localDensity(x,y,bs){let q=.11;for(const b of bs){let d=Math.hypot(x-b.x,y-b.y)/b.r;if(d<1)q=1-(1-q)*(1-b.power*Math.pow(1-d*d,1.8))}return q}
+function paintLivingField(bs){
+ fc.globalCompositeOperation="source-over";fc.clearRect(0,0,W,H);fc.fillStyle="rgba(0,0,0,.11)";fc.fillRect(0,0,W,H);
+ for(const b of bs){const g=fc.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);g.addColorStop(0,"rgba(0,0,0,"+b.power+")");g.addColorStop(.42,"rgba(0,0,0,"+(b.power*.80)+")");g.addColorStop(.78,"rgba(0,0,0,"+(b.power*.24)+")");g.addColorStop(1,"rgba(0,0,0,0)");fc.fillStyle=g;fc.fillRect(b.x-b.r,b.y-b.r,2*b.r,2*b.r)}
+ fc.globalCompositeOperation="source-in";fc.drawImage(living,0,0,W,H);fc.globalCompositeOperation="source-over";ctx.drawImage(field,0,0,W,H);
+}
 function renewal(epoch){
-  const rr=rnd((7039+Math.imul(epoch+1,0x9E3779B1))|0),start=24+epoch*46,u=Math.min(W,H);
+  const rr=rnd((7039+Math.imul(epoch+1,0x9E3779B1))|0),start=18+epoch*36,u=Math.min(W,H),bs=basins(start+16);
   const pool=paths.filter(p=>p.level>=2&&p.level<=4&&p.origin!=="junction"&&p.start+p.duration<start).map(p=>{const v=p.pts.at(-1),q=p.pts.at(-2);return{p,v,dir:Math.atan2(v.y-q.y,v.x-q.x)}}).filter(q=>q.v.x>8&&q.v.x<W-8&&q.v.y>8&&q.v.y<H-8);
   const tips=[],used=new Set();
-  for(let k=0;k<12&&pool.length;k++){
-    let q=null;for(let attempt=0;attempt<24;attempt++){const x=pool[Math.floor(rr()*pool.length)];if(used.has(x.p.id)||x.v.y>H*.73&&rr()>.19)continue;q=x;break}if(!q)continue;used.add(q.p.id);
-    const a=q.v,dir=q.dir+(rr()-.5)*.8,length=lerp(u*.045,u*.13,rr()),phase=rr()*6.28;
+  for(let k=0;k<24&&pool.length;k++){
+    let q=null;for(let attempt=0;attempt<45;attempt++){const x=pool[Math.floor(rr()*pool.length)];if(used.has(x.p.id)||x.v.y>H*.73&&rr()>.12||rr()>Math.max(.18,localDensity(x.v.x,x.v.y,bs)))continue;q=x;break}if(!q)continue;used.add(q.p.id);
+    const a=q.v,nearest=bs.reduce((best,b)=>Math.hypot(a.x-b.x,a.y-b.y)<Math.hypot(a.x-best.x,a.y-best.y)?b:best,bs[0]),toward=Math.atan2(nearest.y-a.y,nearest.x-a.x),delta=Math.atan2(Math.sin(toward-q.dir),Math.cos(toward-q.dir));const dir=q.dir+.45*delta+(rr()-.5)*.9,length=lerp(u*.09,u*.24,rr()),phase=rr()*6.28;
     let b={x:a.x+Math.cos(dir)*length,y:a.y+Math.sin(dir)*length},linked=false;
-    if(k%3===0){let best=null,dd=u*.14;for(const e of pool){const d=Math.hypot(a.x-e.v.x,a.y-e.v.y);if(e.p.id!==q.p.id&&d>u*.025&&d<dd){best=e;dd=d}}if(best){b=best.v;linked=true}}
+    if(k%3===0){let best=null,dd=u*.22;for(const e of pool){const d=Math.hypot(a.x-e.v.x,a.y-e.v.y);if(e.p.id!==q.p.id&&d>u*.025&&d<dd){best=e;dd=d}}if(best){b=best.v;linked=true}}
     const c={x:a.x+Math.cos(dir)*length*.64+(rr()-.5)*length*.40,y:a.y+Math.sin(dir)*length*.64+(rr()-.5)*length*.40};
     const pts=[];for(let n=0;n<=12;n++){const f=n/12,v=1-f;pts.push({x:v*v*a.x+2*v*f*c.x+f*f*b.x,y:v*v*a.y+2*v*f*c.y+f*f*b.y})}
-    const born=lerp(0,13,rr()),duration=lerp(7,13,rr()),life=born+duration+lerp(19,31,rr());
-    tips.push({pts,phase,born,duration,life,width:.6,linked});
+    const born=lerp(0,15,rr()),duration=lerp(8,15,rr()),life=born+duration+lerp(17,30,rr());
+    tips.push({pts,phase,born,duration,life,width:lerp(.61,.95,rr()),linked});
     // One or two thin capillaries emerge after the parent has reached them.
-    for(let n=0;n<(k%2?1:2);n++){const f=.35+n*.29,node=pts[Math.floor(f*12)],aa=Math.atan2(b.y-a.y,b.x-a.x)+(n%2?1:-1)*lerp(.8,1.3,rr()),l=lerp(6,15,rr());let hp=[];for(let m=0;m<=6;m++){const t=m/6,ang=aa+(n%2?1:-1)*t*.55;hp.push({x:node.x+Math.cos(ang)*l*t,y:node.y+Math.sin(ang)*l*t})}tips.push({pts:hp,phase:rr()*6.28,born:born+duration*f+.6,duration:lerp(4,7,rr()),life:life-2,width:.34,linked:false})}
+    for(let n=0;n<(k%2?1:2);n++){const f=.35+n*.29,node=pts[Math.floor(f*12)],aa=Math.atan2(b.y-a.y,b.x-a.x)+(n%2?1:-1)*lerp(.8,1.3,rr()),l=lerp(9,24,rr());let hp=[];for(let m=0;m<=6;m++){const t=m/6,ang=aa+(n%2?1:-1)*t*.55;hp.push({x:node.x+Math.cos(ang)*l*t,y:node.y+Math.sin(ang)*l*t})}tips.push({pts:hp,phase:rr()*6.28,born:born+duration*f+.6,duration:lerp(4,7,rr()),life:life-2,width:.34,linked:false})}
   }
   return{start,tips,signature:tips.slice(0,4).map(q=>Math.round(q.pts[0].x)+":"+Math.round(q.pts[0].y)).join("|")};
 }
 function succession(t,staticMode){
-  if(staticMode||t<24){cv.dataset.generation="-1";cv.dataset.renewalActive="0";cv.dataset.renewalCohorts="0";cv.dataset.renewalSignature="";return}
-  const epoch=Math.floor((t-24)/46);for(const n of renewals.keys())if(n<epoch-1||n>epoch)renewals.delete(n);
+  if(staticMode||t<18){cv.dataset.generation="-1";cv.dataset.renewalActive="0";cv.dataset.renewalCohorts="0";cv.dataset.renewalSignature="";return}
+  const epoch=Math.floor((t-18)/36);for(const n of renewals.keys())if(n<epoch-1||n>epoch)renewals.delete(n);
   for(let n=Math.max(0,epoch-1);n<=epoch;n++)if(!renewals.has(n))renewals.set(n,renewal(n));
   let active=0,connections=0,growing=0;
   for(const cohort of renewals.values()){const local=t-cohort.start;for(const p of cohort.tips){
     const age=local-p.born;if(age<=0||local>p.life)continue;active++;const f=clamp(age/p.duration,0,1);if(f<1)growing++;
-    const alpha=.37*clamp(age/3,0,1)*clamp((p.life-local)/11,0,1)*(p.pts[0].y>H*.73?.58:1);
+    const alpha=.52*clamp(age/4,0,1)*clamp((p.life-local)/14,0,1)*(p.pts[0].y>H*.73?.58:1);
     ctx.strokeStyle="rgba(127,101,70,"+alpha+")";ctx.lineWidth=p.width;ctx.beginPath();
     const a=point(p,0,0);ctx.moveTo(a.x,a.y);const n=p.pts.length-1;for(let k=1;k<=Math.floor(f*n);k++){const v=point(p,k/n,0);ctx.lineTo(v.x,v.y)}if(f<1){const v=point(p,f,0);ctx.lineTo(v.x,v.y)}ctx.stroke();
     if(p.linked&&f===1){connections++;const tau=age-p.duration;if(tau>1&&tau<10){const s=(tau-1)/9,q=point(p,s,0),glow=Math.sin(Math.PI*s);ctx.fillStyle="rgba(235,193,113,"+(.65*glow)+")";ctx.beginPath();ctx.arc(q.x,q.y,1.2,0,6.283);ctx.fill()}}
@@ -151,13 +168,13 @@ function succession(t,staticMode){
   cv.dataset.generation=String(epoch);cv.dataset.renewalActive=String(active);cv.dataset.renewalGrowing=String(growing);cv.dataset.renewalConnections=String(connections);cv.dataset.renewalCohorts=String(renewals.size);cv.dataset.renewalSignature=renewals.get(epoch)?.signature||"";
 }
 function draw(t,staticMode=false){
-  const begin=performance.now();ctx.clearRect(0,0,W,H);ctx.drawImage(mature,0,0,W,H);ctx.lineCap="round";ctx.lineJoin="round";
+  const begin=performance.now(),bs=basins(t);ctx.clearRect(0,0,W,H);ctx.drawImage(mature,0,0,W,H);paintLivingField(bs);cv.dataset.basins=bs.map(b=>Math.round(b.x)+':'+Math.round(b.y)+':'+b.power.toFixed(2)).join('|');ctx.lineCap="round";ctx.lineJoin="round";
   const breath=staticMode?0:Math.sin(t*.29)*1.25;
   let active=0,transits=0,growing=0,cached=0;
   for(const p of paths){
     const f=clamp((t-p.start)/p.duration,0,1);if(f<=0)continue;active++;if(f<1)growing++;
     const prog=f>=1?1:1-Math.pow(1-f,1.18);
-    if(f===1){if(!p.mature){paintPath(mc,p,1,0);paintPath(ctx,p,1,0);p.mature=true}cached++}else paintPath(ctx,p,prog,breath);
+    if(f===1){if(!p.mature){paintPath(p.living?lc:mc,p,1,0);ctx.globalAlpha=p.living?localDensity(p.pts.at(-1).x,p.pts.at(-1).y,bs):1;paintPath(ctx,p,1,0);ctx.globalAlpha=1;p.mature=true}cached++}else{ctx.globalAlpha=p.living?Math.max(.35,localDensity(p.pts.at(-1).x,p.pts.at(-1).y,bs)):1;paintPath(ctx,p,prog,breath);ctx.globalAlpha=1}
     if(f<1&&!staticMode&&p.level<4){const q=point(p,prog,breath);ctx.fillStyle="rgba(171,133,78,.67)";ctx.beginPath();ctx.arc(q.x,q.y,Math.max(.65,p.width*.7),0,6.283);ctx.fill()}
     // Signal flow follows the actual grown path, never crosses blank space.
     if(!staticMode&&p.pulse&&p.level<4&&f===1&&t>p.start+p.duration+1){
