@@ -5,6 +5,9 @@
 .rhizome-field{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2}
 .threshold::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 37% 29% at 50% 47%,rgba(244,241,233,.94) 0%,rgba(244,241,233,.84) 30%,rgba(244,241,233,.34) 74%,transparent 100%)}
 .threshold-main,.threshold-footer{position:relative;z-index:1}
+.tempo-control{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:2;min-width:44px;min-height:44px;padding:8px 10px;display:flex;align-items:center;gap:6px;border:0;border-radius:4px;background:rgba(244,241,233,.55);color:#756b5a;font:11px/1 ui-monospace,monospace;letter-spacing:.02em;cursor:pointer}
+.tempo-control:hover,.tempo-control:focus-visible{background:rgba(244,241,233,.88);color:#493c2d}.tempo-control:focus-visible{outline:1px solid #9a7956;outline-offset:2px}.tempo-control svg{width:13px;height:12px;fill:none;stroke:currentColor;stroke-width:1.2}.tempo-control[disabled]{display:none}
+@media(prefers-reduced-motion:reduce){.tempo-control{display:none}}
 .threshold-main{padding-top:clamp(35px,8vh,94px)}
 .threshold h1{letter-spacing:.085em;text-shadow:0 1px 5px #f4f1e9}
 .threshold .knock{background:rgba(244,241,233,.72);transition:background .3s ease}.threshold .knock:hover{background:#e8dfd3}
@@ -12,6 +15,7 @@
 @media(max-width:680px){.threshold-main .threshold-nav{display:grid;grid-template-columns:repeat(6,1fr);gap:0 8px;width:min(320px,100%);justify-items:center}.threshold-main .threshold-nav a{grid-column:span 2}.threshold-main .threshold-nav a:nth-child(n+4){grid-column:span 3}}@media(prefers-reduced-motion:reduce){.threshold .knock{transition:none}}
 </style></head>
 <body class="threshold"><canvas class="rhizome-field" aria-hidden="true"></canvas>
+<button class="tempo-control" type="button" aria-label="Animation speed 1 times; activate to increase" title="Animation speed: 1×. Press to cycle 1×, 2×, 4×, 8×, pause"><svg viewBox="0 0 16 13" aria-hidden="true"><path d="M2 2L7 6.5 2 11M8 2L13 6.5 8 11" stroke-linecap="round" stroke-linejoin="round"/></svg><span>1×</span></button>
 <main class="threshold-main">
   <h1>MYCELIA</h1>
   <p class="threshold-sub">Center for Advanced Cognition<span class="accent">s</span></p>
@@ -25,7 +29,7 @@
 <script>
 (()=>{"use strict";
 const cv=document.querySelector('.rhizome-field'),ctx=cv.getContext('2d');if(!ctx)return;const mature=document.createElement('canvas'),mc=mature.getContext('2d');if(!mc)return;const living=document.createElement('canvas'),lc=living.getContext('2d'),field=document.createElement('canvas'),fc=field.getContext('2d');if(!lc||!fc)return;
-let W=0,H=0,dpr=1,paths=[],joins=[],renewals=new Map(),started=0,last=0,frame=0,prev=0,rootEnd=0,origin='edge',colonies=new Map(),coreAnchor={x:0,y:0};
+let W=0,H=0,dpr=1,paths=[],joins=[],renewals=new Map(),started=0,last=0,frame=0,prev=0,rootEnd=0,origin='edge',colonies=new Map(),coreAnchor={x:0,y:0},simElapsed=0,clockLast=0,rate=1;const naturalTempo=1.30,rates=[1,2,4,8,0],tempoControl=document.querySelector('.tempo-control');
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 let rand=rnd(7039);
@@ -108,7 +112,7 @@ function build(){
   cv.dataset.strongConnections=String(strongCount);
   cv.dataset.filaments=String(paths.length);cv.dataset.connections=String(joins.length);
 }
-function size(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);mature.width=cv.width;mature.height=cv.height;mc.setTransform(dpr,0,0,dpr,0,0);mc.lineCap='round';mc.lineJoin='round';for(const [c,k] of [[living,lc],[field,fc]]){c.width=cv.width;c.height=cv.height;k.setTransform(dpr,0,0,dpr,0,0);k.lineCap='round';k.lineJoin='round'}build();started=performance.now();last=0; if(reduce.matches)draw(60,true)}
+function size(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1500000/Math.max(1,W*H)));cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);mature.width=cv.width;mature.height=cv.height;mc.setTransform(dpr,0,0,dpr,0,0);mc.lineCap='round';mc.lineJoin='round';for(const [c,k] of [[living,lc],[field,fc]]){c.width=cv.width;c.height=cv.height;k.setTransform(dpr,0,0,dpr,0,0);k.lineCap='round';k.lineJoin='round'}build();started=performance.now();last=0;clockLast=rate?started:0;cv.dataset.speed=String(rate);tempoControl.disabled=reduce.matches;if(reduce.matches)draw(60,true);else if(!rate){draw(simElapsed);cv.dataset.simSeconds=simElapsed.toFixed(3)}}
 function point(p,t,breath){const n=p.pts.length-1,k=clamp(t,0,1)*n,i=Math.min(n-1,Math.floor(k)),r=k-i,a=p.pts[i],b=p.pts[i+1];return{x:lerp(a.x,b.x,r)+breath*Math.sin(p.phase+t*4),y:lerp(a.y,b.y,r)+breath*Math.cos(p.phase+t*3)}}
 function paintPath(c,p,prog,breath,widthScale=1){const n=p.pts.length-1,end=prog*n,k=Math.floor(end);
   const color=p.layer===0?"107,105,87":"112,87,62";
@@ -259,10 +263,12 @@ function draw(t,staticMode=false){
   livingColonies(t,staticMode);succession(t,staticMode);dust(t,staticMode);cv.dataset.trunkRetracting=String(trunkRetracting);cv.dataset.trunkHidden=String(trunkHidden);cv.dataset.junctionPulses=String(junctionPulses);cv.dataset.joinTransits=String(joinTransits);
   cv.dataset.active=String(active);cv.dataset.growing=String(growing);cv.dataset.transits=String(transits);cv.dataset.cached=String(cached);cv.dataset.frameMs=(performance.now()-begin).toFixed(2);
 }
-function loop(now){if(!reduce.matches&&!document.hidden&&now-last>=40){draw((now-started)/1000);last=now}frame=requestAnimationFrame(loop)}
+function advanceClock(now){if(clockLast>0)simElapsed+=Math.max(0,now-clockLast)*naturalTempo*rate/1000;clockLast=now}
+tempoControl.addEventListener('click',()=>{if(reduce.matches)return;const was=rate;advanceClock(performance.now());rate=rates[(rates.indexOf(rate)+1)%rates.length];tempoControl.querySelector('span').textContent=rate?rate+'×':'Ⅱ';tempoControl.title=(rate?'Animation speed: '+rate+'×':'Animation paused')+'. Press to cycle 1×, 2×, 4×, 8×, pause';tempoControl.setAttribute('aria-label',rate===0?'Animation paused; activate to resume':'Animation speed '+rate+' times; activate to '+(rate===8?'pause':'increase'));cv.dataset.speed=String(rate);if(rate===0){cancelAnimationFrame(frame);clockLast=0}else if(was===0&&!document.hidden){clockLast=performance.now();frame=requestAnimationFrame(loop)}});
+function loop(now){if(rate&&!reduce.matches&&!document.hidden){advanceClock(now);if(now-last>=40){draw(simElapsed);cv.dataset.simSeconds=simElapsed.toFixed(3);last=now}}frame=requestAnimationFrame(loop)}
 window.addEventListener("resize",()=>{clearTimeout(prev);prev=setTimeout(size,100)},{passive:true});
-reduce.addEventListener("change",()=>{if(reduce.matches){cancelAnimationFrame(frame);draw(60,true)}else{size();frame=requestAnimationFrame(loop)}});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(frame)}else if(!reduce.matches){cancelAnimationFrame(frame);frame=requestAnimationFrame(loop)}});
-size();if(!reduce.matches)frame=requestAnimationFrame(loop);
+reduce.addEventListener("change",()=>{tempoControl.disabled=reduce.matches;if(reduce.matches){cancelAnimationFrame(frame);clockLast=0;draw(60,true)}else{size();if(rate)frame=requestAnimationFrame(loop)}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(frame);clockLast=0}else if(!reduce.matches&&rate){clockLast=performance.now();frame=requestAnimationFrame(loop)}});
+size();if(!reduce.matches&&rate)frame=requestAnimationFrame(loop);
 })();
 </script></body></html>
