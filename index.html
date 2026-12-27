@@ -274,10 +274,15 @@ function advanceClock(now){if(clockLast>0&&rate){realElapsed+=Math.max(0,now-clo
 tempoControl.addEventListener('click',()=>{if(reduce.matches)return;advanceClock(performance.now());rate=rate?0:8;const label=rate?'Pause animation':'Resume animation';tempoControl.title=label;tempoControl.setAttribute('aria-label',label);tempoControl.querySelector('path').setAttribute('d',rate?'M5 2V11M11 2V11':'M5 2L12 6.5 5 11Z');cv.dataset.speed=String(rate);if(!rate)stopLoop();else startLoop()});
 function stopLoop(){if(frame)cancelAnimationFrame(frame);frame=0;clockLast=0}
 function startLoop(){if(!rate||reduce.matches||document.hidden)return;const now=performance.now();if(frame&&now-last<1000)return;if(frame)cancelAnimationFrame(frame);clockLast=now;frame=requestAnimationFrame(loop)}
-function loop(now){frame=0;if(!rate||reduce.matches||document.hidden){clockLast=0;return}advanceClock(now);if(now-last>=40){draw(simElapsed);cv.dataset.simSeconds=simElapsed.toFixed(3);cv.dataset.growthRate=growthRate(realElapsed).toFixed(3);last=now}frame=requestAnimationFrame(loop)}
+let lastRaf=0;
+function renderTick(now){advanceClock(now);if(now-last>=40){draw(simElapsed);cv.dataset.simSeconds=simElapsed.toFixed(3);cv.dataset.growthRate=growthRate(realElapsed).toFixed(3);last=now}}
+function loop(now){frame=0;if(!rate||reduce.matches||document.hidden){clockLast=0;return}lastRaf=now;renderTick(now);frame=requestAnimationFrame(loop)}
+// Some shared-link webviews resume timers but leave animation frames suspended.
+// A single low-frequency health check draws only while visible, if rAF is stale.
+function wakeCheck(){const now=performance.now();let delay=650;if(rate&&!reduce.matches&&!document.hidden){if(!frame)startLoop();if(now-lastRaf>500){if(clockLast===0)clockLast=now;renderTick(now);delay=100}}setTimeout(wakeCheck,delay)}
 window.addEventListener("resize",()=>{clearTimeout(prev);prev=setTimeout(size,100)},{passive:true});
 reduce.addEventListener("change",()=>{tempoControl.disabled=reduce.matches;if(reduce.matches){stopLoop();draw(180,true)}else{size(true);startLoop()}});
 document.addEventListener('visibilitychange',()=>document.hidden?stopLoop():startLoop());window.addEventListener('pagehide',stopLoop);window.addEventListener('pageshow',startLoop);window.addEventListener('focus',startLoop);document.addEventListener('freeze',stopLoop);document.addEventListener('resume',startLoop);
-size(true);startLoop();
+size(true);startLoop();setTimeout(wakeCheck,300);
 })();
 </script></body></html>
