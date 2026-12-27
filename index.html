@@ -15,7 +15,7 @@
 @media(max-width:680px){.threshold-main .threshold-nav{display:grid;grid-template-columns:repeat(6,1fr);gap:0 8px;width:min(320px,100%);justify-items:center}.threshold-main .threshold-nav a{grid-column:span 2}.threshold-main .threshold-nav a:nth-child(n+4){grid-column:span 3}}@media(prefers-reduced-motion:reduce){.threshold .knock{transition:none}}
 </style></head>
 <body class="threshold"><canvas class="rhizome-field" aria-hidden="true"></canvas>
-<button class="tempo-control" type="button" aria-label="Animation speed 1 times; activate to increase" title="Animation speed: 1×. Press to cycle 1×, 2×, 4×, 8×, pause"><svg viewBox="0 0 16 13" aria-hidden="true"><path d="M2 2L7 6.5 2 11M8 2L13 6.5 8 11" stroke-linecap="round" stroke-linejoin="round"/></svg><span>1×</span></button>
+<button class="tempo-control" type="button" aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 16 13" aria-hidden="true"><path d="M5 2V11M11 2V11" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <main class="threshold-main">
   <h1>MYCELIA</h1>
   <p class="threshold-sub">Center for Advanced Cognition<span class="accent">s</span></p>
@@ -29,7 +29,7 @@
 <script>
 (()=>{"use strict";
 const cv=document.querySelector('.rhizome-field'),ctx=cv.getContext('2d');if(!ctx)return;const mature=document.createElement('canvas'),mc=mature.getContext('2d');if(!mc)return;const living=document.createElement('canvas'),lc=living.getContext('2d'),field=document.createElement('canvas'),fc=field.getContext('2d');if(!lc||!fc)return;
-let W=0,H=0,dpr=1,paths=[],joins=[],renewals=new Map(),started=0,last=0,frame=0,prev=0,rootEnd=0,origin='edge',colonies=new Map(),coreAnchor={x:0,y:0},simElapsed=0,clockLast=0,rate=1;const naturalTempo=1.30,rates=[1,2,4,8,0],tempoControl=document.querySelector('.tempo-control');
+let W=0,H=0,dpr=1,paths=[],joins=[],renewals=new Map(),started=0,last=0,frame=0,prev=0,rootEnd=0,origin='edge',colonies=new Map(),coreAnchor={x:0,y:0},simElapsed=0,clockLast=0,rate=8;const naturalTempo=1.30,phi=(1+Math.sqrt(5))/2,goldenAngle=2*Math.PI/(phi*phi),fine=1/137.035999,tempoControl=document.querySelector('.tempo-control');
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 let rand=rnd(7039);
@@ -118,8 +118,9 @@ function paintPath(c,p,prog,breath,widthScale=1){const n=p.pts.length-1,end=prog
   const color=p.layer===0?"107,105,87":"112,87,62";
   const yavg=(p.pts[0].y+p.pts.at(-1).y)/2,lower=1-.40*clamp((yavg-H*.69)/(H*.31),0,1);
   const alpha=(p.layer===0?.20:.43)*(p.level>=5?.57:p.level>=3?.78:1)*lower*(W<680?.90:1);
-  c.strokeStyle="rgba("+color+","+alpha+")";c.lineWidth=p.width*widthScale;c.beginPath();let v=point(p,0,breath);c.moveTo(v.x,v.y);
-  for(let n0=1;n0<=k;n0++){v=point(p,n0/n,breath);c.lineTo(v.x,v.y)}if(k<n){v=point(p,prog,breath);c.lineTo(v.x,v.y)}c.stroke();
+  c.strokeStyle="rgba("+color+","+alpha+")";c.lineWidth=p.width*widthScale;c.beginPath();const a=p.pts[0];
+  c.moveTo(a.x+(breath?breath*Math.sin(p.phase):0),a.y+(breath?breath*Math.cos(p.phase):0));
+  for(let n0=1;n0<=k;n0++){const v=p.pts[n0],f=n0/n;c.lineTo(v.x+(breath?breath*Math.sin(p.phase+f*4):0),v.y+(breath?breath*Math.cos(p.phase+f*3):0))}if(k<n){const v=point(p,prog,breath);c.lineTo(v.x,v.y)}c.stroke();
 }
 function paintJoin(c,j,f){c.strokeStyle=j.strong?"rgba(144,102,58,.34)":j.layer===0?"rgba(113,108,92,.16)":"rgba(133,111,85,.25)";c.lineWidth=j.strong?.67:.45;c.beginPath();c.moveTo(j.a.x,j.a.y);for(let n=1;n<=Math.ceil(12*f);n++){const u=Math.min(f,n/12),v=1-u;c.lineTo(v*v*j.a.x+2*v*u*j.c.x+u*u*j.b.x,v*v*j.a.y+2*v*u*j.c.y+u*u*j.b.y)}c.stroke()}
 // Living succession: the stable skeleton remains cached, while a few
@@ -190,7 +191,7 @@ function colony(i,n,start){
     let path={pts,phase,born,life,duration:level===0?18+rr()*10:8+rr()*7,width:level===0?1.6:level===1?.92:.42,level};rays.push(path);
     if(level<2)for(let k=0;k<(level===0?2:1);k++){const f=level===0?.42+k*.32:.63,idx=Math.max(1,Math.floor(f*steps)),v=pts[idx],w=pts[idx-1],da=Math.atan2(v.y-w.y,v.x-w.x)+(k%2?1:-1)*lerp(.5,1.05,rr());branch(v,da,len*lerp(.36,.58,rr()),level+1,born+path.duration*f+2,life-3)}
   }
-  for(let k=0;k<4;k++)branch(c,baseAngle+k*1.57+(rr()-.5)*.55,u*lerp(.29,.50,rr()),0,k*2+rr()*3,97+rr()*7);
+  const raysN=(i+n)%2?3:5;for(let k=0;k<raysN;k++)branch(c,baseAngle+k*goldenAngle+2*Math.PI*fine*(rr()-.5),u*lerp(.29,.50,rr()),0,k*2+rr()*3,97+rr()*7);
   return{c,rays,start,signature:Math.round(c.x)+':'+Math.round(c.y)};
 }
 function livingColonies(t,staticMode){
@@ -209,11 +210,12 @@ function livingColonies(t,staticMode){
  cv.dataset.colonyCount=String(count);cv.dataset.colonyBranches=String(branches);cv.dataset.colonyRetracting=String(retracting);cv.dataset.colonyCenters=centers.join('|');
 }
 // Rare suspended specks, gently crossing the field at distinct depths. A smooth envelope avoids flashes.
+const dustSeed=rnd(819221),dustSpecs=Array.from({length:24},()=>({x0:dustSeed(),y0:dustSeed(),z:dustSeed(),phase:dustSeed()*6.283,period:37+dustSeed()*64}));
 function dust(t,staticMode){
  if(staticMode){cv.dataset.dustActive='0';return}
- const sweep=Math.max(0,Math.sin(t/14.3+.8))**3,rr=rnd(819221),lim=W<680?17:24;let count=0;
+ const sweep=Math.max(0,Math.sin(t/14.3+.8))**3,lim=W<680?17:24;let count=0;
  for(let i=0;i<lim;i++){
-   const x0=rr(),y0=rr(),z=rr(),phase=rr()*6.283,period=37+rr()*64;
+   const {x0,y0,z,phase,period}=dustSpecs[i];
    const f=((t*(.52+z*.48)+phase*11)%period)/period,edge=Math.sin(Math.PI*f)**2;
    const x=((x0*W+t*(2.1+z*4.4)+uWave(t,phase)*10)%(W+40)+W+40)%(W+40)-20;
    const y=((y0*H-t*(.45+z*1.25)+Math.sin(t/12+phase)*13)%(H+40)+H+40)%(H+40)-20;
@@ -245,7 +247,7 @@ function draw(t,staticMode=false){
   for(const j of joins){const f=clamp((t-j.start)/j.duration,0,1);if(!f)continue;
     if(f===1){if(!j.mature){paintJoin(mc,j,1);paintJoin(ctx,j,1);j.mature=true}}else paintJoin(ctx,j,f);
     if(j.strong&&!staticMode&&f===1){
-      const age=t-j.start-j.duration,phase=(t+j.slot*5)%120;
+      const age=t-j.start-j.duration,phase=(t/4+j.slot*5)%120;
       // Rare, gradual luminescence at an actual anastomosis; no strobe.
       if(phase<3.6&&age>phase){junctionPulses++;const s=Math.sin(Math.PI*phase/3.6)**2,q={x:(j.a.x+2*j.c.x+j.b.x)/4,y:(j.a.y+2*j.c.y+j.b.y)/4};
         const glow=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,6*s+1);glow.addColorStop(0,"rgba(255,235,178,"+(.68*s)+")");glow.addColorStop(.24,"rgba(201,147,74,"+(.31*s)+")");glow.addColorStop(1,"rgba(201,147,74,0)");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(q.x,q.y,6*s+1,0,6.283);ctx.fill();
@@ -264,7 +266,7 @@ function draw(t,staticMode=false){
   cv.dataset.active=String(active);cv.dataset.growing=String(growing);cv.dataset.transits=String(transits);cv.dataset.cached=String(cached);cv.dataset.frameMs=(performance.now()-begin).toFixed(2);
 }
 function advanceClock(now){if(clockLast>0)simElapsed+=Math.max(0,now-clockLast)*naturalTempo*rate/1000;clockLast=now}
-tempoControl.addEventListener('click',()=>{if(reduce.matches)return;const was=rate;advanceClock(performance.now());rate=rates[(rates.indexOf(rate)+1)%rates.length];tempoControl.querySelector('span').textContent=rate?rate+'×':'Ⅱ';tempoControl.title=(rate?'Animation speed: '+rate+'×':'Animation paused')+'. Press to cycle 1×, 2×, 4×, 8×, pause';tempoControl.setAttribute('aria-label',rate===0?'Animation paused; activate to resume':'Animation speed '+rate+' times; activate to '+(rate===8?'pause':'increase'));cv.dataset.speed=String(rate);if(rate===0){cancelAnimationFrame(frame);clockLast=0}else if(was===0&&!document.hidden){clockLast=performance.now();frame=requestAnimationFrame(loop)}});
+tempoControl.addEventListener('click',()=>{if(reduce.matches)return;advanceClock(performance.now());rate=rate?0:8;const label=rate?'Pause animation':'Resume animation';tempoControl.title=label;tempoControl.setAttribute('aria-label',label);tempoControl.querySelector('path').setAttribute('d',rate?'M5 2V11M11 2V11':'M5 2L12 6.5 5 11Z');cv.dataset.speed=String(rate);if(!rate){cancelAnimationFrame(frame);clockLast=0}else if(!document.hidden){clockLast=performance.now();frame=requestAnimationFrame(loop)}});
 function loop(now){if(rate&&!reduce.matches&&!document.hidden){advanceClock(now);if(now-last>=40){draw(simElapsed);cv.dataset.simSeconds=simElapsed.toFixed(3);last=now}}frame=requestAnimationFrame(loop)}
 window.addEventListener("resize",()=>{clearTimeout(prev);prev=setTimeout(size,100)},{passive:true});
 reduce.addEventListener("change",()=>{tempoControl.disabled=reduce.matches;if(reduce.matches){cancelAnimationFrame(frame);clockLast=0;draw(60,true)}else{size();if(rate)frame=requestAnimationFrame(loop)}});
