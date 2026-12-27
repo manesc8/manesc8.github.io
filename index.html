@@ -72,13 +72,13 @@ function build(){
   for(let k=0;k<rays.length;k++){
     const a=rays[k]+(rand()-.5)*.24,dx=Math.cos(a),dy=Math.sin(a);
     const dist=Math.min(dx>0?(W-cx)/dx:dx<0?-cx/dx:1e6,dy>0?(H-cy)/dy:dy<0?-cy/dy:1e6);
-    const bottom=dy>.45,layer=k%3===0?0:1;
+    const bottom=dy>.45,layer=k<3?1:k%3===0?0:1;
     rootEnd=paths.length+(bottom?18:39);
     const x=cx+Math.cos(a)*core*.18,y=cy+Math.sin(a)*core*.14;
-    trace(x,y,a,Math.min(dist*lerp(.70,.96,rand()),u*(bottom?.78:1.04)),0,k<3?.25+k*.85:3.2+rand()*4.6,layer,true);
+    trace(x,y,a,Math.min(dist*lerp(.70,.96,rand()),u*(bottom?.78:1.04)),0,k<3?-.70+k*.32:2.8+rand()*4.2,layer,true);
   }
   // Two secondary, smaller germs arrive independently, with spacing and no global reset.
-  for(let i=0;i<2;i++){const a=rayAngle+(i+1)*goldenAngle,ns=visibleSeed(genesis.x+Math.cos(a)*.30,genesis.y+Math.sin(a)*.22),x=ns.x*W,y=ns.y*H;origin='core';for(let k=0;k<3;k++){rootEnd=paths.length+13;trace(x,y,a+k*goldenAngle,u*lerp(.19,.32,rand()),0,6+i*7+k*1.6,1,true)}}
+  for(let i=0;i<2;i++){const a=rayAngle+(i+1)*goldenAngle,ns=visibleSeed(genesis.x+Math.cos(a)*.30,genesis.y+Math.sin(a)*.22),x=ns.x*W,y=ns.y*H;origin='core';for(let k=0;k<3;k++){rootEnd=paths.length+13;trace(x,y,a+k*goldenAngle,u*lerp(.19,.32,rand()),0,4.2+i*6.8+k*1.3,1,true)}}
   const seeds=[[-.03,.15,.25],[.07,-.04,1.14],[.40,-.05,1.35],[.78,-.04,2.1],[1.02,.16,2.95],[1.04,.55,3.55],[.95,1.03,-2.15],[.59,1.02,-1.92],[.18,1.03,-1.04],[-.04,.82,-.6],[-.05,.44,.02]];
   const offset=Math.floor(rand()*seeds.length),selected=Array.from({length:5},(_,k)=>seeds[(offset+k*3)%seeds.length]);for(let layer=1;layer<2;layer++){for(let k=0;k<selected.length;k++){
     const [sx,sy,dir]=selected[k],j=layer===0?.055:.023,low=sy>.72;
@@ -113,7 +113,7 @@ function build(){
   cv.dataset.strongConnections=String(strongCount);
   cv.dataset.filaments=String(paths.length);cv.dataset.connections=String(joins.length);
 }
-function size(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1500000/Math.max(1,W*H)));cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);mature.width=cv.width;mature.height=cv.height;mc.setTransform(dpr,0,0,dpr,0,0);mc.lineCap='round';mc.lineJoin='round';for(const [c,k] of [[living,lc],[field,fc]]){c.width=cv.width;c.height=cv.height;k.setTransform(dpr,0,0,dpr,0,0);k.lineCap='round';k.lineJoin='round'}build();started=performance.now();last=0;clockLast=rate?started:0;cv.dataset.speed=String(rate);tempoControl.disabled=reduce.matches;if(reduce.matches)draw(180,true);else if(!rate){draw(simElapsed);cv.dataset.simSeconds=simElapsed.toFixed(3)}}
+function size(force=false){if(!force&&W===innerWidth&&Math.abs(H-innerHeight)<24)return;W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1500000/Math.max(1,W*H)));cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);mature.width=cv.width;mature.height=cv.height;mc.setTransform(dpr,0,0,dpr,0,0);mc.lineCap='round';mc.lineJoin='round';for(const [c,k] of [[living,lc],[field,fc]]){c.width=cv.width;c.height=cv.height;k.setTransform(dpr,0,0,dpr,0,0);k.lineCap='round';k.lineJoin='round'}build();started=performance.now();last=0;clockLast=rate?started:0;cv.dataset.speed=String(rate);tempoControl.disabled=reduce.matches;if(reduce.matches)draw(180,true);else{draw(simElapsed);cv.dataset.simSeconds=simElapsed.toFixed(3);cv.dataset.growthRate=growthRate(realElapsed).toFixed(3)}}
 function point(p,t,breath){const n=p.pts.length-1,k=clamp(t,0,1)*n,i=Math.min(n-1,Math.floor(k)),r=k-i,a=p.pts[i],b=p.pts[i+1];return{x:lerp(a.x,b.x,r)+breath*Math.sin(p.phase+t*4),y:lerp(a.y,b.y,r)+breath*Math.cos(p.phase+t*3)}}
 function paintPath(c,p,prog,breath,widthScale=1){const n=p.pts.length-1,end=prog*n,k=Math.floor(end);
   const color=p.layer===0?"107,105,87":"112,87,62";
@@ -263,7 +263,7 @@ function draw(t,staticMode=false){
       }}
     }
   }
-  if(!staticMode&&t<12){const f=clamp((12-t)/7,0,1);ctx.fillStyle='rgba(134,100,63,'+(.43*f)+')';ctx.beginPath();ctx.arc(coreAnchor.x,coreAnchor.y,1.8,0,6.283);ctx.fill()}
+  if(!staticMode&&t<12){const f=clamp((12-t)/7,0,1);ctx.fillStyle='rgba(134,100,63,'+(.55*f)+')';ctx.beginPath();ctx.arc(coreAnchor.x,coreAnchor.y,2.1,0,6.283);ctx.fill()}
   livingColonies(t,staticMode);succession(t,staticMode);dust(t,staticMode);cv.dataset.trunkRetracting=String(trunkRetracting);cv.dataset.trunkHidden=String(trunkHidden);cv.dataset.junctionPulses=String(junctionPulses);cv.dataset.joinTransits=String(joinTransits);
   cv.dataset.active=String(active);cv.dataset.growing=String(growing);cv.dataset.transits=String(transits);cv.dataset.cached=String(cached);cv.dataset.frameMs=(performance.now()-begin).toFixed(2);
 }
@@ -271,11 +271,13 @@ function draw(t,staticMode=false){
 function growthClock(t){const a=.72,h=8,d=22,b=8-a,x=clamp((t-h)/d,0,1);return a*t+b*d*(x*x*x-.5*x*x*x*x)+b*Math.max(0,t-h-d)}
 function growthRate(t){const x=clamp((t-8)/22,0,1);return .72+7.28*x*x*(3-2*x)}
 function advanceClock(now){if(clockLast>0&&rate){realElapsed+=Math.max(0,now-clockLast)/1000;simElapsed=naturalTempo*growthClock(realElapsed)}clockLast=Math.max(now,clockLast)}
-tempoControl.addEventListener('click',()=>{if(reduce.matches)return;advanceClock(performance.now());rate=rate?0:8;const label=rate?'Pause animation':'Resume animation';tempoControl.title=label;tempoControl.setAttribute('aria-label',label);tempoControl.querySelector('path').setAttribute('d',rate?'M5 2V11M11 2V11':'M5 2L12 6.5 5 11Z');cv.dataset.speed=String(rate);if(!rate){cancelAnimationFrame(frame);clockLast=0}else if(!document.hidden){clockLast=performance.now();frame=requestAnimationFrame(loop)}});
-function loop(now){if(rate&&!reduce.matches&&!document.hidden){advanceClock(now);if(now-last>=40){draw(simElapsed);cv.dataset.simSeconds=simElapsed.toFixed(3);cv.dataset.growthRate=growthRate(realElapsed).toFixed(3);last=now}}frame=requestAnimationFrame(loop)}
+tempoControl.addEventListener('click',()=>{if(reduce.matches)return;advanceClock(performance.now());rate=rate?0:8;const label=rate?'Pause animation':'Resume animation';tempoControl.title=label;tempoControl.setAttribute('aria-label',label);tempoControl.querySelector('path').setAttribute('d',rate?'M5 2V11M11 2V11':'M5 2L12 6.5 5 11Z');cv.dataset.speed=String(rate);if(!rate)stopLoop();else startLoop()});
+function stopLoop(){if(frame)cancelAnimationFrame(frame);frame=0;clockLast=0}
+function startLoop(){if(!rate||reduce.matches||document.hidden)return;const now=performance.now();if(frame&&now-last<1000)return;if(frame)cancelAnimationFrame(frame);clockLast=now;frame=requestAnimationFrame(loop)}
+function loop(now){frame=0;if(!rate||reduce.matches||document.hidden){clockLast=0;return}advanceClock(now);if(now-last>=40){draw(simElapsed);cv.dataset.simSeconds=simElapsed.toFixed(3);cv.dataset.growthRate=growthRate(realElapsed).toFixed(3);last=now}frame=requestAnimationFrame(loop)}
 window.addEventListener("resize",()=>{clearTimeout(prev);prev=setTimeout(size,100)},{passive:true});
-reduce.addEventListener("change",()=>{tempoControl.disabled=reduce.matches;if(reduce.matches){cancelAnimationFrame(frame);clockLast=0;draw(180,true)}else{size();if(rate)frame=requestAnimationFrame(loop)}});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(frame);clockLast=0}else if(!reduce.matches&&rate){clockLast=performance.now();frame=requestAnimationFrame(loop)}});
-size();if(!reduce.matches&&rate)frame=requestAnimationFrame(loop);
+reduce.addEventListener("change",()=>{tempoControl.disabled=reduce.matches;if(reduce.matches){stopLoop();draw(180,true)}else{size(true);startLoop()}});
+document.addEventListener('visibilitychange',()=>document.hidden?stopLoop():startLoop());window.addEventListener('pagehide',stopLoop);window.addEventListener('pageshow',startLoop);window.addEventListener('focus',startLoop);document.addEventListener('freeze',stopLoop);document.addEventListener('resume',startLoop);
+size(true);startLoop();
 })();
 </script></body></html>
